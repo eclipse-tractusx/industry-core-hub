@@ -426,23 +426,19 @@ class TwinRepository(BaseRepository[Twin]):
         self,
         global_id: Optional[UUID] = None,
         dtr_aas_id: Optional[UUID] = None,
-        aas_id: Optional[UUID] = None,
     ) -> Twin:
-        """Create a new Twin instance with the given global_id and aas_id (or dtr_aas_id)."""
+        """Create a new Twin instance with the given global_id and dtr_aas_id."""
 
         if global_id is None:
             global_id = uuid4()
 
-        if aas_id is None:
-            aas_id = dtr_aas_id
-
-        if aas_id is None:
-            aas_id = uuid4()
+        if dtr_aas_id is None:
+            dtr_aas_id = uuid4()
 
         now = datetime.now(timezone.utc)
         twin = Twin(
             global_id=global_id,
-            aas_id=aas_id,
+            aas_id=dtr_aas_id,
             created_date=now,
             modified_date=now,
         )

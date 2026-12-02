@@ -154,15 +154,6 @@ class Twin(SQLModel, table=True):
 
     __tablename__ = "twin"
 
-    @property
-    def dtr_aas_id(self) -> UUID:
-        """Alias property for aas_id (the AAS shell descriptor ID in the DTR)."""
-        return self.aas_id
-
-    @dtr_aas_id.setter
-    def dtr_aas_id(self, value: UUID) -> None:
-        self.aas_id = value
-
 
 class CatalogPart(SQLModel, table=True):
     """
