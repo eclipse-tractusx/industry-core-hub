@@ -53,11 +53,13 @@ class MultiApiKeyAuthManager(AuthManager):
         api_key_header: str = "X-Api-Key",
         auth_enabled: bool = False
     ):
-        self.configured_api_keys = normalize_api_keys(configured_api_key)
+        keys = normalize_api_keys(configured_api_key)
+        # The chart placeholder is public, so it must never work as a credential.
+        self.configured_api_keys = [k for k in keys if k not in PLACEHOLDER_API_KEYS]
+        if auth_enabled and len(self.configured_api_keys) < len(keys):
+            logger.error("[API Key Manager] authorization.api_key.value still holds the chart placeholder; it is ignored, set a real key")
         if auth_enabled and not self.configured_api_keys:
-            logger.warning("[API Key Manager] authorization.api_key.value is empty; every API-key request will be rejected")
-        if auth_enabled and PLACEHOLDER_API_KEYS.intersection(self.configured_api_keys):
-            logger.warning("[API Key Manager] authorization.api_key.value still holds the chart placeholder; set a real key before exposing the backend")
+            logger.warning("[API Key Manager] no usable authorization.api_key.value; every API-key request will be rejected")
         first_key = self.configured_api_keys[0] if self.configured_api_keys else ""
 
         super().__init__(

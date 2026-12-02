@@ -271,23 +271,23 @@ class TestMultiApiKeyAuthManager:
     def test_string_api_key_authenticated(self):
         from managers.auth_manager import MultiApiKeyAuthManager
         manager = MultiApiKeyAuthManager(
-            configured_api_key="<example>",
+            configured_api_key="k1",
             api_key_header="X-Api-Key",
             auth_enabled=True
         )
         mock_request = Mock(spec=Request)
-        mock_request.headers = {"X-Api-Key": "<example>"}
+        mock_request.headers = {"X-Api-Key": "k1"}
         assert manager.is_authenticated(mock_request) is True
 
     def test_list_single_api_key_authenticated(self):
         from managers.auth_manager import MultiApiKeyAuthManager
         manager = MultiApiKeyAuthManager(
-            configured_api_key=["<example>"],
+            configured_api_key=["k1"],
             api_key_header="X-Api-Key",
             auth_enabled=True
         )
         mock_request = Mock(spec=Request)
-        mock_request.headers = {"X-Api-Key": "<example>"}
+        mock_request.headers = {"X-Api-Key": "k1"}
         assert manager.is_authenticated(mock_request) is True
 
     def test_list_multiple_api_keys_authenticated(self):
@@ -359,6 +359,17 @@ class TestMultiApiKeyAuthManagerEdgeCases:
 
     def test_add_auth_header_uses_first_key(self):
         assert self._manager(["k1", "k2"]).add_auth_header({}) == {"X-Api-Key": "k1"}
+
+    @pytest.mark.parametrize("configured", ["<example>", "<<example>>", ["<example>"]])
+    def test_chart_placeholder_never_accepted(self, configured):
+        assert self._manager(configured).is_authenticated(_request({"X-Api-Key": "<example>"})) is False
+        assert self._manager(configured).is_authenticated(_request({"X-Api-Key": "<<example>>"})) is False
+
+    def test_placeholder_next_to_real_key_is_dropped(self):
+        manager = self._manager(["<example>", "k2"])
+        assert manager.is_authenticated(_request({"X-Api-Key": "k2"})) is True
+        assert manager.is_authenticated(_request({"X-Api-Key": "<example>"})) is False
+        assert manager.add_auth_header({}) == {"X-Api-Key": "k2"}
 
 
 @pytest.mark.parametrize("raw,expected", [
