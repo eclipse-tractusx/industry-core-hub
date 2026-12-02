@@ -260,8 +260,49 @@ class TestTwinManagementService:
             # Assert
             assert isinstance(result, TwinRead)
             assert result.global_id == sample_global_id
+            mock_repo.twin_repository.create_new.assert_called_once_with(
+                global_id=sample_global_id,
+                dtr_aas_id=create_input.dtr_aas_id
+            )
             mock_repo.catalog_part_repository.find_by_manufacturer_id_manufacturer_part_id.assert_called_once()
             mock_dtr_provider.create_or_update_shell_descriptor.assert_called_once()
+
+    @patch('services.provider.twin_management_service.RepositoryManagerFactory.create')
+    @patch('services.provider.twin_management_service.dtr_provider_manager')
+    def test_create_catalog_part_twin_preserves_dtr_aas_id(self, mock_dtr_provider, mock_repo_factory,
+                                                          mock_catalog_part, mock_enablement_service_stack,
+                                                          sample_global_id, sample_aas_id, sample_manufacturer_id,
+                                                          sample_manufacturer_part_id):
+        """Test that dtrAasId is stored in Twin.aas_id and sent to DTR without being overwritten (#691)."""
+        from managers.metadata_database.repositories import TwinRepository
+
+        create_input = CatalogPartTwinCreate(
+            manufacturerId=sample_manufacturer_id,
+            manufacturerPartId=sample_manufacturer_part_id,
+            globalId=sample_global_id,
+            dtrAasId=sample_aas_id
+        )
+
+        mock_session = Mock()
+        real_twin_repo = TwinRepository(mock_session)
+
+        mock_repo = Mock()
+        mock_repo_factory.return_value.__enter__.return_value = mock_repo
+        mock_repo.catalog_part_repository.find_by_manufacturer_id_manufacturer_part_id.return_value = [(mock_catalog_part, None)]
+        mock_repo.twin_repository = real_twin_repo
+        mock_repo.twin_registration_repository.get_by_twin_id_enablement_service_stack_id.return_value = None
+        mock_repo.twin_registration_repository.create_new.return_value = Mock(dtr_registered=False)
+
+        with patch.object(self.service, 'get_or_create_enablement_stack', return_value=mock_enablement_service_stack):
+            result = self.service.create_catalog_part_twin(create_input)
+
+            # Assert returned twin carries the exact dtrAasId provided
+            assert result.dtr_aas_id == create_input.dtr_aas_id
+            assert result.global_id == sample_global_id
+            # Assert DTR shell descriptor registration received the exact aas_id
+            call_kwargs = mock_dtr_provider.create_or_update_shell_descriptor.call_args.kwargs
+            assert call_kwargs["aas_id"] == create_input.dtr_aas_id
+            assert call_kwargs["global_id"] == sample_global_id
 
     @patch('services.provider.twin_management_service.RepositoryManagerFactory.create')
     def test_create_catalog_part_twin_not_found(self, mock_repo_factory, sample_manufacturer_id, sample_manufacturer_part_id):
@@ -381,7 +422,68 @@ class TestTwinManagementService:
             # Assert
             assert isinstance(result, TwinRead)
             assert result.global_id == sample_global_id
+            mock_repo.twin_repository.create_new.assert_called_once_with(
+                global_id=sample_global_id,
+                dtr_aas_id=create_input.dtr_aas_id
+            )
             mock_dtr_provider.create_or_update_shell_descriptor.assert_called_once()
+
+    @patch('services.provider.twin_management_service.RepositoryManagerFactory.create')
+    def test_create_serialized_part_twin_preserves_dtr_aas_id(self, mock_repo_factory,
+                                                             mock_enablement_service_stack,
+                                                             sample_manufacturer_id, sample_manufacturer_part_id,
+                                                             sample_part_instance_id, sample_global_id, sample_aas_id):
+        """Test that SerializedPartTwin creation preserves dtrAasId in Twin.aas_id and DTR (#691)."""
+        from managers.metadata_database.repositories import TwinRepository
+
+        create_input = SerializedPartTwinCreate(
+            manufacturerId=sample_manufacturer_id,
+            manufacturerPartId=sample_manufacturer_part_id,
+            partInstanceId=sample_part_instance_id,
+            globalId=sample_global_id,
+            dtrAasId=sample_aas_id
+        )
+
+        mock_serialized_part = Mock()
+        mock_serialized_part.twin_id = None
+        mock_serialized_part.van = "VAN123"
+
+        mock_catalog_part = Mock()
+        mock_catalog_part.category = "product"
+        mock_catalog_part.name = "Test Part"
+        mock_catalog_part.description = "Test Description"
+
+        mock_business_partner = Mock()
+        mock_business_partner.bpnl = "BPNL987654321098"
+
+        mock_partner_catalog_part = Mock()
+        mock_partner_catalog_part.customer_part_id = "CUST001"
+        mock_partner_catalog_part.business_partner = mock_business_partner
+        mock_partner_catalog_part.catalog_part = mock_catalog_part
+
+        mock_serialized_part.partner_catalog_part = mock_partner_catalog_part
+
+        mock_session = Mock()
+        real_twin_repo = TwinRepository(mock_session)
+
+        mock_repo = Mock()
+        mock_repo_factory.return_value.__enter__.return_value = mock_repo
+        mock_repo.serialized_part_repository.find.return_value = [mock_serialized_part]
+        mock_repo.enablement_service_stack_repository.find_by_legal_entity_bpnl.return_value = [mock_enablement_service_stack]
+        mock_repo.twin_repository = real_twin_repo
+        mock_repo.twin_registration_repository.get_by_twin_id_enablement_service_stack_id.return_value = None
+        mock_repo.twin_registration_repository.create_new.return_value = Mock(dtr_registered=False)
+
+        with patch('services.provider.twin_management_service.dtr_provider_manager') as mock_dtr_provider:
+            result = self.service.create_serialized_part_twin(create_input)
+
+            # Assert returned twin carries the exact dtrAasId provided
+            assert result.dtr_aas_id == create_input.dtr_aas_id
+            assert result.global_id == sample_global_id
+            # Assert DTR shell descriptor registration received the exact aas_id
+            call_kwargs = mock_dtr_provider.create_or_update_shell_descriptor.call_args.kwargs
+            assert call_kwargs["aas_id"] == create_input.dtr_aas_id
+            assert call_kwargs["global_id"] == sample_global_id
 
     @patch('services.provider.twin_management_service.RepositoryManagerFactory.create')
     def test_get_serialized_part_twins_success(self, mock_repo_factory, mock_twin):
