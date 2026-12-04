@@ -4,6 +4,7 @@
 # Copyright (c) 2025 DRÄXLMAIER Group
 # (represented by Lisa Dräxlmaier GmbH)
 # Copyright (c) 2025 Contributors to the Eclipse Foundation
+# Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -24,9 +25,12 @@
 
 from typing import List, Optional
 
+from sqlalchemy.exc import IntegrityError
+
 from models.services.provider.partner_management import BusinessPartnerCreate, BusinessPartnerRead, DataExchangeAgreementRead
 from models.metadata_database.provider.models import BusinessPartner, DataExchangeAgreement
 from managers.metadata_database.manager import RepositoryManagerFactory
+from tools.exceptions import AlreadyExistsError
 
 class PartnerManagementService():
     """
@@ -38,7 +42,11 @@ class PartnerManagementService():
         Create a new partner in the system.
         """
         with RepositoryManagerFactory.create() as repo:
-            
+
+            # A BPNL is registered once (unique index ix_business_partner_bpnl): answer a second registration with 409
+            if repo.business_partner_repository.get_by_bpnl(partner_create.bpnl):
+                raise AlreadyExistsError(f"Business partner with BPNL '{partner_create.bpnl}' already exists.")
+
             # First create the business partner entity
             db_partner = repo.business_partner_repository.create(BusinessPartner(
                 name=partner_create.name,
@@ -46,7 +54,12 @@ class PartnerManagementService():
             ))
 
             # Needed to get the generated ID from the database into the entity
-            repo.commit()
+            try:
+                repo.commit()
+            except IntegrityError as e:
+                # registered concurrently between the check above and this commit
+                repo.rollback()
+                raise AlreadyExistsError(f"Business partner with BPNL '{partner_create.bpnl}' already exists.") from e
             repo.refresh(db_partner)
 
             # Always create a default data exchange agreement for the partner
