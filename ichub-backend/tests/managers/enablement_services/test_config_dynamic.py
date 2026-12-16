@@ -334,7 +334,7 @@ class TestConfigManagerAdapterModeAndConfig:
                     "mode": "file_system",
                     "file_system": {
                         "root_path": "/data",
-                        "path_pattern": "{root_path}/{semantic_id}/{submodel_id}.json"
+                        "path_pattern": "{semantic_id_hash}/{submodel_id}.json"
                     }
                 }
             }
@@ -347,7 +347,7 @@ class TestConfigManagerAdapterModeAndConfig:
             assert isinstance(config_dict, dict)
             assert "root_path" in config_dict
             assert "path_pattern" in config_dict
-            assert config_dict["path_pattern"] == "{root_path}/{semantic_id}/{submodel_id}.json"
+            assert config_dict["path_pattern"] == "{semantic_id_hash}/{submodel_id}.json"
         finally:
             _restore_config_manager(original_config)
 
@@ -518,7 +518,7 @@ class TestSubmodelAdapterFactoryIntegration:
                     "mode": "file_system",
                     "file_system": {
                         "root_path": "/data",
-                        "path_pattern": "{root_path}/{semantic_id}/{submodel_id}.json"
+                        "path_pattern": "{semantic_id_hash}/{submodel_id}.json"
                     }
                 }
             }

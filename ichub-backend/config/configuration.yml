@@ -803,10 +803,12 @@ provider:
     # -- Storage mode: "file_system" (local storage) or "http_submodel" (external service)
     mode: "file_system"
     
-    # -- Local filesystem path for submodels (used when mode=file_system)
+    # -- Local file system storage (used when mode=file_system)
     file_system:
-      path: "industry-core-hub/data/submodels"
-      path_pattern: "{base_path}/{semantic_id}/{submodel_id}.json"
+      # -- Root directory for submodel files
+      root_path: "industry-core-hub/data/submodels"
+      # -- File path relative to root_path; placeholders: {submodel_id}, {semantic_id}, {semantic_id_hash}
+      path_pattern: "{semantic_id_hash}/{submodel_id}.json"
     # -- External HTTP submodel service configuration (used when mode=http_submodel)
     http_submodel:
       # -- Base URL of the external ICHub-compatible submodel service

@@ -75,7 +75,7 @@ data:
       {{- if .Values.backend.configuration.consumer.ccm }}
       ccm: {{ .Values.backend.configuration.consumer.ccm | toYaml | nindent 8 }}
       {{- end }}
-    provider: {{ .Values.backend.configuration.provider | toYaml | nindent 6 }}
+    provider: {{ omit .Values.backend.configuration.provider "submodel_dispatcher" | toYaml | nindent 6 }}
       submodel_dispatcher:
       {{- if eq .Values.backend.configuration.provider.submodel_dispatcher.mode "http" }}
         mode: {{ .Values.backend.configuration.provider.submodel_dispatcher.mode | quote }}
@@ -107,9 +107,20 @@ data:
           {{- /* Credentials are intentionally omitted here: when auth is enabled, AWS_ACCESS_KEY_ID and
                AWS_SECRET_ACCESS_KEY are injected as container env vars (see deployment-backend.yaml) and
                picked up automatically by boto3's standard credential chain. */}}
+      {{- else if has .Values.backend.configuration.provider.submodel_dispatcher.mode (list "file_system" "filesystem") }}
+      {{- $dispatcher := .Values.backend.configuration.provider.submodel_dispatcher }}
+      {{- $fileSystem := $dispatcher.file_system | default dict }}
+      {{- /* "filesystem" and a top-level "path" are legacy chart values; the SDK adapter expects
+           mode "file_system" with root_path and a path_pattern built from submodel_id,
+           semantic_id or semantic_id_hash. */}}
+        mode: "file_system"
+        apiPath: {{ $dispatcher.apiPath | quote }}
+        file_system:
+          root_path: {{ $dispatcher.path | default $fileSystem.root_path | required "submodel_dispatcher.file_system.root_path is required when mode is file_system" | quote }}
+          path_pattern: {{ $fileSystem.path_pattern | default "{semantic_id_hash}/{submodel_id}.json" | quote }}
       {{- else }}
-      {{- /* Filesystem mode - use standard toYaml */}}
-      {{ .Values.backend.configuration.provider.submodel_dispatcher | toYaml | nindent 6 }}
+      {{- /* Any other adapter type - pass the section through unchanged */}}
+      {{- .Values.backend.configuration.provider.submodel_dispatcher | toYaml | nindent 8 }}
       {{- end }}
     {{- if .Values.backend.configuration.ccm_settings }}
     ccm: {{ .Values.backend.configuration.ccm_settings | toYaml | nindent 6 }}
