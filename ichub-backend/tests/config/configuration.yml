@@ -210,8 +210,8 @@ provider:
     
     # -- Optional: File system adapter configuration (alternative to S3)
     file_system:
-      path: "/tmp/ichub-submodels"
-      path_pattern: "{base_path}/{semantic_id}/{submodel_id}.json"
+      root_path: "/tmp/ichub-submodels"
+      path_pattern: "{semantic_id_hash}/{submodel_id}.json"
   
   # -- CCM (Certificate Management) configuration
   ccm:

@@ -5,6 +5,13 @@ Further information can be found on the [README.md](README.md) file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed the shipped file system submodel dispatcher configuration (backend `configuration.yml` and Helm chart) so it builds with `tractusx_sdk` 0.8.2: mode `file_system` with `root_path` and `path_pattern: "{semantic_id_hash}/{submodel_id}.json"`, which keeps the existing on-disk layout ([#724](https://github.com/eclipse-tractusx/industry-core-hub/issues/724)).
+- Fixed the Helm backend ConfigMap rendering `provider.submodel_dispatcher` as empty in file system mode; the legacy chart values `mode: "filesystem"` and `path` are still accepted and mapped to the new keys.
+
 ## [0.5.0] - R26.03
 
 ### Added
