@@ -422,23 +422,28 @@ class SerializedPartRepository(BaseRepository[SerializedPart]):
         return serialized_part
 
 class TwinRepository(BaseRepository[Twin]):
-    def create_new(self, global_id: UUID = None, dtr_aas_id: UUID = None):
+    def create_new(
+        self,
+        global_id: Optional[UUID] = None,
+        dtr_aas_id: Optional[UUID] = None,
+    ) -> Twin:
         """Create a new Twin instance with the given global_id and dtr_aas_id."""
-        
+
         if global_id is None:
             global_id = uuid4()
 
         if dtr_aas_id is None:
             dtr_aas_id = uuid4()
-        
+
+        now = datetime.now(timezone.utc)
         twin = Twin(
             global_id=global_id,
-            dtr_aas_id=dtr_aas_id,
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc)
+            aas_id=dtr_aas_id,
+            created_date=now,
+            modified_date=now,
         )
         self.create(twin)
-        
+
         return twin
     
     def find_by_global_id(self, global_id: UUID) -> Optional[Twin]:

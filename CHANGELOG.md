@@ -5,6 +5,12 @@ Further information can be found on the [README.md](README.md) file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed `TwinRepository.create_new()` to store the provided `dtr_aas_id` in `Twin.aas_id` and initialize `created_date` and `modified_date`, preventing the Hub from ignoring `dtrAasId` and generating an unwanted random UUID when creating catalog-part and serialized-part twins (Issue #691).
+
 ## [0.5.0] - R26.03
 
 ### Added
