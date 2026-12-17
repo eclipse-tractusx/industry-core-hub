@@ -19,6 +19,12 @@ helm repo add tractusx https://eclipse-tractusx.github.io/charts/dev
 helm install industry-core-hub tractusx/industry-core-hub
 ```
 
+## Default Credentials
+
+With the bundled Keycloak enabled, the chart creates the `ICHub` realm with the user `ichub-admin` and password `changeme` for the first login. The Keycloak administration console uses `admin` / `keycloak-admin-password`.
+
+Change them in production through `keycloak.ichubRealm.users` and `keycloak.keycloak.adminPassword` (or `keycloak.keycloak.existingSecret`).
+
 ## Source Code
 
 * <https://github.com/eclipse-tractusx/industry-core-hub>
