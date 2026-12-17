@@ -73,6 +73,8 @@ docker-compose up -d
 
 This gives you PostgreSQL on localhost:5432 with username `user`, password `password`, and database `ichub`.
 
+It also starts Keycloak on <http://localhost:8080> with the `ICHub` realm. Log in to the Industry Core Hub with the default user `ichub-admin` and password `changeme`. See the [docker-compose guide](../deployment/local/docker-compose/README.md#default-credentials) for all default credentials and how to change them.
+
 Alternatively, install PostgreSQL locally and create an `ichub` database.
 
 #### Run the Backend
@@ -309,6 +311,18 @@ minikube service industry-core-hub-frontend -n ichub
 ```
 
 Or use your configured ingress hostname.
+
+When the bundled Keycloak is enabled (`keycloak.enabled: true`, the default), the chart creates the `ICHub` realm with a default user for the first login:
+
+| Field | Value |
+|---|---|
+| Username | `ichub-admin` |
+| Password | `changeme` |
+
+The Keycloak administration console uses `admin` / `keycloak-admin-password` (`keycloak.keycloak.adminUser` and `keycloak.keycloak.adminPassword`).
+
+> [!WARNING]
+> Change these passwords before using the deployment outside a test environment. Set your own users under `keycloak.ichubRealm.users` in your values file; passwords are hashed at deployment time.
 
 ---
 
