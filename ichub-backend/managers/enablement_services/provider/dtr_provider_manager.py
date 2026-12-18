@@ -3,6 +3,7 @@
 #
 # Copyright (c) 2026 LKS Next
 # Copyright (c) 2025 Contributors to the Eclipse Foundation
+# Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -207,7 +208,7 @@ class DtrProviderManager:
         # Get existing BPN key values for comparison
         existing_key_values = {k.value for k in sa_id.external_subject_id.keys}
         # Normalize supplementalSemanticIds if empty
-        if len(sa_id.supplemental_semantic_ids) == 0:
+        if not sa_id.supplemental_semantic_ids:
             sa_id.supplemental_semantic_ids = None
         # Add new BPN keys that are not already present
         for bpn in bpn_keys:
@@ -251,6 +252,11 @@ class DtrProviderManager:
             exists = True
             logger.info(f"Shell with ID {aas_id} already exists, the information will be updated.")
             specific_asset_ids = existing_shell.specific_asset_ids or []
+            # The registry returns supplementalSemanticIds as [] when there are none, but rejects [] when the
+            # descriptor is written back (minItems: 1): send none instead
+            for existing_id in specific_asset_ids:
+                if not existing_id.supplemental_semantic_ids:
+                    existing_id.supplemental_semantic_ids = None
             # Build a set of (name, value) pairs for quick lookup of existing asset IDs
             existing_keys = {(id.name, id.value) for id in specific_asset_ids}
         
