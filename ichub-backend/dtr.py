@@ -2,6 +2,7 @@
 # Eclipse Tractus-X - Industry Core Hub Backend
 #
 # Copyright (c) 2025 Contributors to the Eclipse Foundation
+# Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -81,7 +82,8 @@ try:
         connector_controlplane_hostname=ConfigManager.get_config("provider.connector.controlplane.hostname"),
         connector_controlplane_catalog_path=ConfigManager.get_config("provider.connector.controlplane.protocolPath"),
         connector_dataplane_hostname=ConfigManager.get_config("provider.connector.dataplane.hostname"),
-        connector_dataplane_public_path=ConfigManager.get_config("provider.connector.dataplane.publicPath")
+        connector_dataplane_public_path=ConfigManager.get_config("provider.connector.dataplane.publicPath"),
+        require_https=ConfigManager.get_config("provider.connector.require_https", default=True) is not False
     )
 
     dtr_manager = DtrManager(

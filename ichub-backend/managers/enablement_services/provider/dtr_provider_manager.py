@@ -3,6 +3,7 @@
 #
 # Copyright (c) 2026 LKS Next
 # Copyright (c) 2025 Contributors to the Eclipse Foundation
+# Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -60,6 +61,7 @@ class DtrProviderManager:
         connector_controlplane_catalog_path: str,
         connector_dataplane_hostname: str,
         connector_dataplane_public_path: str,
+        require_https: bool = True,
     ):
         self.dtr_url = dtr_url
         self.dtr_lookup_url = dtr_lookup_url
@@ -72,6 +74,8 @@ class DtrProviderManager:
         self.connector_controlplane_catalog_path = connector_controlplane_catalog_path
         self.connector_dataplane_hostname = connector_dataplane_hostname
         self.connector_dataplane_public_path = connector_dataplane_public_path
+        # https only, unless a local test stack switches it off (provider.connector.require_https: false)
+        self.allowed_schemes = ("https",) if require_https else ("https", "http")
         
     @staticmethod
     def get_dtr_url(base_dtr_url: str = '', uri: str = '', api_path: str = '') -> str:
@@ -421,7 +425,7 @@ class DtrProviderManager:
         href_url = f"{self.connector_dataplane_hostname}{self.connector_dataplane_public_path}/{submodel_id.urn}/submodel"
 
         parsed_href_url = parse.urlparse(href_url)
-        if not (parsed_href_url.scheme == "https" and parsed_href_url.netloc):
+        if not (parsed_href_url.scheme in self.allowed_schemes and parsed_href_url.netloc):
             raise InvalidError(f"Generated href URL is malformed: {href_url}")
 
         dsp_endpoint_url = (
@@ -429,7 +433,7 @@ class DtrProviderManager:
         )
         parsed_dsp_endpoint_url = parse.urlparse(dsp_endpoint_url)
         if not (
-            parsed_dsp_endpoint_url.scheme == "https" and parsed_dsp_endpoint_url.netloc
+            parsed_dsp_endpoint_url.scheme in self.allowed_schemes and parsed_dsp_endpoint_url.netloc
         ):
             raise InvalidError(
                 f"Generated DSP endpoint URL for subprotocolBody is malformed: {dsp_endpoint_url}"
