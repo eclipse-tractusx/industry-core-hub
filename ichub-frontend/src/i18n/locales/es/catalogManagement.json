@@ -23,6 +23,8 @@
     "successMessage": "Pieza de catálogo creada correctamente.",
     "errorMessage": "Error al crear la pieza de catálogo.",
     "materialSharesError": "Los porcentajes de materiales deben sumar exactamente 100% (actualmente {{total}}%). Por favor ajusta los porcentajes antes de crear.",
+    "invalidManufacturerId": "Ausente o no válido",
+    "manufacturerIdError": "Para crear una pieza de catálogo se necesita un BPNL de participante válido. Configure participantId en los valores de Helm o, para el desarrollo local, ENV.PARTICIPANT_ID en index.html.",
     "manufacturerIdChip": "Tu ID de Fabricante: {{id}}",
     "basicInformation": {
       "title": "Información Básica",

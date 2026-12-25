@@ -23,6 +23,8 @@
     "successMessage": "目录零件创建成功。",
     "errorMessage": "创建目录零件失败。",
     "materialSharesError": "材料份额总和必须恰好为100%（当前为{{total}}%）。请在创建前调整百分比。",
+    "invalidManufacturerId": "缺失或无效",
+    "manufacturerIdError": "创建目录零件需要有效的参与方 BPNL。请在 Helm 的 values 中设置 participantId，本地开发时请在 index.html 中设置 ENV.PARTICIPANT_ID。",
     "manufacturerIdChip": "您的制造商ID：{{id}}",
     "basicInformation": {
       "title": "基本信息",

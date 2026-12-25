@@ -23,6 +23,8 @@
     "successMessage": "カタログ部品が正常に作成されました。",
     "errorMessage": "カタログ部品の作成に失敗しました。",
     "materialSharesError": "材料の割合は合計で正確に100%である必要があります (現在{{total}}%)。作成前にパーセンテージを調整してください。",
+    "invalidManufacturerId": "未設定または無効",
+    "manufacturerIdError": "カタログ部品の作成には有効な参加者の BPNL が必要です。Helm の values で participantId を設定してください。ローカル開発では index.html の ENV.PARTICIPANT_ID を設定してください。",
     "manufacturerIdChip": "あなたのメーカーID: {{id}}",
     "basicInformation": {
       "title": "基本情報",

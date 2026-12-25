@@ -24,6 +24,9 @@ import { StatusVariants } from '@/features/industry-core-kit/catalog-management/
 import { ApiPartData, PartType } from '@/features/industry-core-kit/catalog-management/types/types';
 import { SharedPartner } from '@/features/industry-core-kit/catalog-management/types/types';
 
+// Match the API's BPNL_PATTERN. A site or address BPN cannot identify the manufacturer.
+export const isValidManufacturerId = (id: string): boolean => /^BPNL[a-zA-Z0-9]{12}$/.test(id);
+
 // Helper function to map numeric API status to StatusVariants
 export const mapApiStatusToVariant = (apiStatus: number): StatusVariants => {
   switch (apiStatus) {
