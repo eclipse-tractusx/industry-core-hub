@@ -23,6 +23,8 @@
     "successMessage": "Catalog part created successfully.",
     "errorMessage": "Failed to create catalog part.",
     "materialSharesError": "Material shares must total exactly 100% (currently {{total}}%). Please adjust the percentages before creating.",
+    "invalidManufacturerId": "Missing or invalid",
+    "manufacturerIdError": "Cannot create a catalog part without a valid participant BPNL. Set participantId in the Helm values or ENV.PARTICIPANT_ID in index.html for local development.",
     "manufacturerIdChip": "Your Manufacturer ID: {{id}}",
     "basicInformation": {
       "title": "Basic Information",

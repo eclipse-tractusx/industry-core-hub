@@ -38,6 +38,7 @@ from models.services.provider.part_management import (
     SerializedPartDetailsRead,
 )
 from models.services.provider.partner_management import DataExchangeAgreementRead
+from tools.constants import BPNL_PATTERN
 
 class TwinAspectRegistrationStatus(enum.Enum):
     """An enumeration of potential status values when a twin aspect is registered within the system"""
@@ -117,7 +118,9 @@ class CatalogPartTwinRead(CatalogPartDetailsRead, TwinRead):
     """Represents a catalog part twin within the Digital Twin Registry."""
 
 class CatalogPartTwinCreate(CatalogPartBase, TwinCreateBase):
-    pass
+    manufacturer_id: str = Field(
+        alias="manufacturerId", pattern=BPNL_PATTERN, description="The manufacturer's BPNL."
+    )
 
 class CatalogPartTwinDetailsRead(CatalogPartTwinRead, TwinDetailsReadBase):
     """Represents the details of a catalog part twin within the Digital Twin Registry."""

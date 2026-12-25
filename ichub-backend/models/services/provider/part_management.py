@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 
 from models.metadata_database.provider.models import Material, Measurement
 from models.services.provider.partner_management import BusinessPartnerRead
-from tools.constants import PARENT_ORDER_NUMBER_DESCRIPTION, VAN_DESCRIPTION
+from tools.constants import BPNL_PATTERN, PARENT_ORDER_NUMBER_DESCRIPTION, VAN_DESCRIPTION
 
 class SharingStatus(enum.IntEnum):
     """The status of the part. (0: draft, 1: pending, 2: registered, 3: shared)"""
@@ -88,12 +88,14 @@ class CatalogPartDetailsReadWithStatus(CatalogPartDetailsRead, StatusBase):
     """Catalog part read model with status information."""
 
 class CatalogPartCreate(CatalogPartDetailsRead):
-    pass
+    manufacturer_id: str = Field(
+        alias="manufacturerId", pattern=BPNL_PATTERN, description="The manufacturer's BPNL."
+    )
 
 class CatalogPartDelete(CatalogPartBase):
     pass
 
-class CatalogPartUpdate(CatalogPartCreate):
+class CatalogPartUpdate(CatalogPartDetailsRead):
     pass
 
 class CatalogPartQuery(BaseModel):
@@ -119,7 +121,7 @@ class BatchBase(BaseModel):
 class BatchRead(CatalogPartDetailsRead, BatchBase):
     pass
 
-class BatchCreate(CatalogPartCreate, BatchBase):  
+class BatchCreate(CatalogPartDetailsRead, BatchBase):
     pass
 
 class BatchDelete(CatalogPartDelete, BatchBase):

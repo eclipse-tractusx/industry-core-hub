@@ -23,6 +23,8 @@
     "successMessage": "Pièce de catalogue créée avec succès.",
     "errorMessage": "Échec de la création de la pièce de catalogue.",
     "materialSharesError": "Les parts de matériaux doivent totaliser exactement 100% (actuellement {{total}}%). Veuillez ajuster les pourcentages avant de créer.",
+    "invalidManufacturerId": "Absent ou incorrect",
+    "manufacturerIdError": "Un BPNL de participant valide est requis pour créer une pièce du catalogue. Définissez participantId dans les valeurs Helm ou, en développement local, ENV.PARTICIPANT_ID dans index.html.",
     "manufacturerIdChip": "Votre ID Fabricant : {{id}}",
     "basicInformation": {
       "title": "Informations de Base",

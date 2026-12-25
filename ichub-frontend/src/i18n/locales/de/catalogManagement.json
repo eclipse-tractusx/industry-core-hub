@@ -23,6 +23,8 @@
     "successMessage": "Katalogteil erfolgreich erstellt.",
     "errorMessage": "Fehler beim Erstellen des Katalogteils.",
     "materialSharesError": "Materialanteile müssen genau 100% ergeben (derzeit {{total}}%). Bitte passen Sie die Prozentsätze vor dem Erstellen an.",
+    "invalidManufacturerId": "Fehlt oder ist ungültig",
+    "manufacturerIdError": "Zum Erstellen eines Katalogteils ist eine gültige Teilnehmer-BPNL erforderlich. Setzen Sie participantId in den Helm-Werten oder bei lokaler Entwicklung ENV.PARTICIPANT_ID in index.html.",
     "manufacturerIdChip": "Ihre Hersteller-ID: {{id}}",
     "basicInformation": {
       "title": "Grundinformationen",

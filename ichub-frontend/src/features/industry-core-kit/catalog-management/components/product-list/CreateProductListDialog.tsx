@@ -76,7 +76,7 @@ import {
   WeightUnit,
   LengthUnit,
 } from "@/features/industry-core-kit/catalog-management/types/types";
-import { mapPartInstanceToApiPartData } from "../../utils/utils";
+import { isValidManufacturerId, mapPartInstanceToApiPartData } from "../../utils/utils";
 import { getParticipantId } from '@/services/EnvironmentService';
 import { useEscapeDialog } from '@/hooks/useEscapeKey';
 
@@ -93,6 +93,7 @@ const CreateProductListDialog = ({ open, onClose, onSave, initialManufacturerPar
   const { t } = useTranslation('catalogManagement');
   const { t: tCommon } = useTranslation('common');
   const manufacturerId = getParticipantId();
+  const hasValidManufacturer = isValidManufacturerId(manufacturerId);
   const lengthUnits = Object.values(LengthUnit);
   const weightUnits = Object.values(WeightUnit);
 
@@ -285,6 +286,8 @@ const CreateProductListDialog = ({ open, onClose, onSave, initialManufacturerPar
   };
 
   const handleSave = async () => {
+    if (!hasValidManufacturer) return;
+
     const namedMaterials = getNamedMaterials();
     const totalShare = getTotalShare();
     // Enforce 100% only if materials were provided
@@ -297,7 +300,7 @@ const CreateProductListDialog = ({ open, onClose, onSave, initialManufacturerPar
 
     const payload = {
       ...formData,
-      manufacturerId: getParticipantId(),
+      manufacturerId,
       materials: namedMaterials,
     };
 
@@ -420,7 +423,11 @@ const CreateProductListDialog = ({ open, onClose, onSave, initialManufacturerPar
           }
         }
       }}>
-        {/* Top-of-dialog alerts - Only show one at a time */}
+        {!hasValidManufacturer && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {t('createDialog.manufacturerIdError')}
+          </Alert>
+        )}
         {apiErrorMessage && !successMessage && (
           <Alert 
             severity="error" 
@@ -453,7 +460,9 @@ const CreateProductListDialog = ({ open, onClose, onSave, initialManufacturerPar
             }}>
               <Chip
                 icon={<BusinessIcon sx={{color: "black!important"}}/>}
-                label={t('createDialog.manufacturerIdChip', { id: manufacturerId })}
+                label={t('createDialog.manufacturerIdChip', {
+                  id: hasValidManufacturer ? manufacturerId : t('createDialog.invalidManufacturerId')
+                })}
                 variant="filled"
                 color="secondary"
                 size="medium"
@@ -1090,7 +1099,7 @@ const CreateProductListDialog = ({ open, onClose, onSave, initialManufacturerPar
           variant="contained"
           color="primary"
           size="large"
-          disabled={isLoading || !isFormValid()}
+          disabled={isLoading || !hasValidManufacturer || !isFormValid()}
           startIcon={isLoading ? <CircularProgress size={20} color="inherit" /> : undefined}
           sx={{
             minWidth: '100px',
