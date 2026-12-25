@@ -4,6 +4,7 @@
 # Copyright (c) 2026 LKS Next
 # Copyright (c) 2026 Contributors to the Eclipse Foundation
 # Copyright (c) 2026 Capgemini Deutschland GmbH
+# Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -540,6 +541,9 @@ provider:
     dataplane:
       hostname: "https://<edc-provider-dataplane-hostname>"
       publicPath: "/api/public"
+    # -- The submodel href and the DSP endpoint written into the registry must be https.
+    # Set to false only for a local test stack that speaks plain http.
+    require_https: true
   digitalTwinRegistry:
     hostname: "https://<dtr-hostname>"
     apiPath: "/api/v3"
