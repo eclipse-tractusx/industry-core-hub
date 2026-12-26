@@ -2,6 +2,7 @@
 # Eclipse Tractus-X - Industry Core Hub Backend
 #
 # Copyright (c) 2025 Contributors to the Eclipse Foundation
+# Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -36,7 +37,7 @@ from models.services.provider.part_management import (
     SerializedPartRead,
     SerializedPartUpdate,
 )
-from tools.exceptions import exception_responses
+from tools.exceptions import exception_responses, NotFoundError
 from fastapi.responses import JSONResponse
 from controllers.fastapi.routers.authentication.auth_api import get_authentication_dependency
 
@@ -49,8 +50,11 @@ part_management_service = PartManagementService()
 
 
 @router.get("/catalog-part/{manufacturer_id}/{manufacturer_part_id}", response_model=CatalogPartDetailsReadWithStatus, responses=exception_responses)
-async def part_management_get_catalog_part_details(manufacturer_id: str, manufacturer_part_id: str) -> Optional[CatalogPartDetailsReadWithStatus]:
-    return part_management_service.get_catalog_part_details(manufacturer_id, manufacturer_part_id)
+async def part_management_get_catalog_part_details(manufacturer_id: str, manufacturer_part_id: str) -> CatalogPartDetailsReadWithStatus:
+    result = part_management_service.get_catalog_part_details(manufacturer_id, manufacturer_part_id)
+    if result is None:
+        raise NotFoundError(f"Catalog part '{manufacturer_part_id}' of manufacturer '{manufacturer_id}' not found.")
+    return result
 
 @router.get("/catalog-part", response_model=List[CatalogPartReadWithStatus], responses=exception_responses)
 async def part_management_get_catalog_parts() -> List[CatalogPartReadWithStatus]:
