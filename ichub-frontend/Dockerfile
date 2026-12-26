@@ -2,6 +2,7 @@
 # Eclipse Tractus-X - Industry Core Hub Frontend
 #
 # Copyright (c) 2025 Contributors to the Eclipse Foundation
+# Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 #
 # See the NOTICE file(s) distributed with this work for additional
 # information regarding copyright ownership.
@@ -86,7 +87,7 @@ EXPOSE 8080
 
 # Healthcheck to verify Nginx is running
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
-  CMD wget --spider -q http://localhost:8080 || exit 1
+  CMD wget --spider -q http://127.0.0.1:8080 || exit 1
 
 # Start Nginx
 CMD ["nginx", "-g", "daemon off;"]
